@@ -18,8 +18,8 @@ Meowximizer::Meowximizer()
           { "out", "Output", " dB", -12.f, 12.f, 0.f, 0.f, "Output: final level. Match it with the bypassed level when comparing." } },
         { { "mode", "Squeeze mode", { "Gentle", "OTT style", "Dance Master", "Glue", "Slow Smooth", "Punchy", "Tight Lock", "Lift", "Hardstyle Lock", "Highs Tamer", "Thick Supersaw" }, 0, "Squeeze style: each style is a different chain. Gentle keeps dynamics natural. OTT presses the loud down and lifts the quiet up hard. Dance Master is a controlled multiband compressor with soft knee, auto release and a limiter on each band. Glue is mild and sticky. Slow Smooth is slow and smooth, like an opto. Punchy lets the attack through. Tight Lock clamps hard and fast. Lift brings up quiet parts. Hardstyle Lock is fast and firm with extra low-end control. Highs Tamer holds back harsh highs on leads (good after a reverb). Thick Supersaw is a slow, soft squeeze that pairs with the Opto knob to fatten supersaw leads." },
           { "lcmode", "Loudness match", { "Auto", "Off", "On" }, 0, "Loudness match: a slow level follower lifts the processed sound back up to the level that went in, so heavy squeeze or opto settings never lose volume or loudness. Auto switches it on as the Opto amount grows. It only ever lifts, and never past the Ceiling." },
-          { "airchar", "Air exciter", { "Shipped: tanh(5x)", "PurrOne stack (gritty when pushed)" }, 0, "The shaper that makes the Air harmonics. The stack version gets gritty and fuzzy when Air is pushed high." },
-          { "wchar", "Warm character", { "Shipped: tanh", "Drive (opamp tanh)", "Transistor (even harmonics)", "Fuzz (lopsided)", "Stack: all three, grows with Warm" }, 0, "What the Warm knob does. Shipped is the plain tanh. The others are the PurrOne colour stages, oversampled 2x. Stack grows from drive to transistor to fuzz as you push Warm." },
+          { "airchar", "Air exciter", { "Smooth", "PurrOne stack (gritty when pushed)" }, 0, "The shaper that makes the Air harmonics. The stack version gets gritty and fuzzy when Air is pushed high." },
+          { "wchar", "Warm character", { "Smooth", "Drive (opamp tanh)", "Transistor (even harmonics)", "Fuzz (lopsided)", "Stack: all three, grows with Warm" }, 0, "What the Warm knob does. Smooth is the plain tanh. The others are the PurrOne colour stages, oversampled 2x. Stack grows from drive to transistor to fuzz as you push Warm." },
           { "clipPos", "Clipper position", { "Pre: on the input", "Post: just before the limiter" }, 1, "Where the Clip stage sits. Post (before the limiter) keeps the squeeze natural and is what mastering clippers do. Pre clips the input before everything." } })
 {
     for (int i = 0; i < 3; ++i) { bandLv[i] = -100.f; bandGain[i] = 0.f; }
@@ -124,7 +124,7 @@ void Meowximizer::paintPanel(int idx, juce::Graphics& g, juce::Rectangle<float> 
             i ? c.lineTo(x, y) : c.startNewSubPath(x, y);
         }
         g.setColour(green()); g.strokePath(c, juce::PathStrokeType(2.5f));
-        g.setColour(green()); g.setFont(juce::FontOptions(11.f));
+        g.setColour(green()); g.setFont(theme::font(11.f));
         g.drawText("approximate tone curve", (int) r.getX() + 4, (int) r.getY() + 1, (int) r.getWidth(), 12, juce::Justification::left);
         g.drawText("lift " + juce::String(lift, 1) + " dB  delays " + juce::String(dLo.load(), 1) + " / " + juce::String(dMid.load(), 1) + " ms",
                    p.toNearestInt().withTrimmedTop(2).withHeight(12).withTrimmedRight(4), juce::Justification::right);
@@ -144,17 +144,17 @@ void Meowximizer::paintPanel(int idx, juce::Graphics& g, juce::Rectangle<float> 
             const float h1 = juce::jlimit(0.f, 1.f, (lv + 60.f) / 60.f) * c.getHeight(), h2 = juce::jlimit(0.f, 1.f, (lv + gd + 60.f) / 60.f) * c.getHeight();
             g.setColour(juce::Colour(0xff2a3335)); g.fillRect(c.getX(), c.getBottom() - h1, c.getWidth(), h1);
             g.setColour(col[b].withAlpha(0.85f)); g.fillRect(c.getX() + c.getWidth() * 0.25f, c.getBottom() - h2, c.getWidth() * 0.5f, h2);
-            g.setColour(juce::Colours::white); g.setFont(juce::FontOptions(11.f));
+            g.setColour(juce::Colours::white); g.setFont(theme::font(11.f));
             const float shown = b == 2 ? gd + lift.load() : gd;
             g.drawText(juce::String(nm[b]) + " " + juce::String(shown > 0.f ? "+" : "") + juce::String(shown, 1), c.withY(p.getBottom() + 2.f).withHeight(13.f).toNearestInt(), juce::Justification::centred);
         }
-        g.setFont(juce::FontOptions(11.f));
+        g.setFont(theme::font(11.f));
         g.setColour(green()); g.drawText("bands: before (grey),", (int) r.getX() + 4, (int) r.getY() + 1, (int) r.getWidth(), 12, juce::Justification::left);
         g.setColour(accent()); g.drawText("after", (int) r.getX() + 120, (int) r.getY() + 1, 60, 12, juce::Justification::left);
         {   // what the chosen style is running right now
             const auto& sty = mx::kStyles[juce::jlimit(0, kNumStyles - 1, (int) get("mode"))];
             const float depth = get("squeeze") / 100.f, oe = juce::jlimit(0.f, 1.f, get("opto") / 100.f + sty.optoMix * depth);
-            g.setFont(juce::FontOptions(10.f));
+            g.setFont(theme::font(9.5f));
             g.setColour(accent()); g.drawText("opto " + juce::String((int) std::round(oe * 100.f)), (int) r.getX() + 34, (int) r.getY() + 13, 52, 11, juce::Justification::left);
             g.setColour(blue());   g.drawText("mb " + juce::String((int) std::round(sty.mb * depth * 100.f)), (int) r.getX() + 84, (int) r.getY() + 13, 40, 11, juce::Justification::left);
             g.setColour(green());  g.drawText("sat " + juce::String((int) std::round(sty.sat * depth * 100.f)), (int) r.getX() + 122, (int) r.getY() + 13, 44, 11, juce::Justification::left);
@@ -180,7 +180,7 @@ void Meowximizer::paintPanel(int idx, juce::Graphics& g, juce::Rectangle<float> 
         g.setColour(accent()); g.strokePath(c, juce::PathStrokeType(2.5f));
         const float lv = juce::jlimit(0.f, 1.f, inLevel.load()), sl = (1.f - warm) * lv + warm * std::tanh(d * lv) / d, yy = juce::jlimit(-ceilLin, ceilLin, clipAmt > 0.f ? std::tanh(sl * preG * 1.2f) / 1.2f : sl);
         g.setColour(juce::Colours::white); g.fillEllipse(X(lv) - 3.f, Y(yy) - 3.f, 6.f, 6.f);
-        g.setColour(accent()); g.setFont(juce::FontOptions(11.f));
+        g.setColour(accent()); g.setFont(theme::font(11.f));
         g.drawText("saturation and limiter ceiling", (int) r.getX() + 4, (int) r.getY() + 1, (int) r.getWidth(), 12, juce::Justification::left);
         g.setColour(red()); g.drawText("ceiling " + juce::String(ceil, 1) + " dB", p.toNearestInt().withTrimmedTop(2).withHeight(12).withTrimmedRight(4), juce::Justification::right);
         g.setColour(blue()); g.drawText("input level", p.toNearestInt().withY((int) p.getBottom() + 1).withHeight(12), juce::Justification::centred);

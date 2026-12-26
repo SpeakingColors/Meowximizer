@@ -84,7 +84,7 @@
      "kind": "menu",
      "name": "Air exciter",
      "tip": "The shaper that makes the Air harmonics. The stack version gets gritty and fuzzy when Air is pushed high.",
-     "value": "Shipped: tanh(5x)",
+     "value": "Smooth",
      "box": {
       "x": 86,
       "y": 812,
@@ -242,8 +242,8 @@
      "n": 20,
      "kind": "menu",
      "name": "Warm character",
-     "tip": "What the Warm knob does. Shipped is the plain tanh. The others are the PurrOne colour stages, oversampled 2x. Stack grows from drive to transistor to fuzz as you push Warm.",
-     "value": "Shipped: tanh",
+     "tip": "What the Warm knob does. Smooth is the plain tanh. The others are the PurrOne colour stages, oversampled 2x. Stack grows from drive to transistor to fuzz as you push Warm.",
+     "value": "Smooth",
      "box": {
       "x": 1198,
       "y": 752,
